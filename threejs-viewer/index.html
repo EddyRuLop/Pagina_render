@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eduardo Ruiz · Oficina 3D</title>
+<link rel="stylesheet" href="./office.css">
+<body>
+<header><strong>ER<span>.</span></strong><a href="https://github.com/EddyRuLop">GitHub ↗</a></header>
+<aside>
+<small>INGENIERÍA EN SISTEMAS</small>
+<h1>Eduardo<br>Ruiz<span>.</span></h1>
+<p>Desarrollo web y automatización<br>Mérida, México</p>
+<button id="open">Ver mi CV　↗</button>
+</aside>
+<div id="stage"></div>
+<div id="hint" role="status">Cargando oficina…</div>
+<dialog aria-labelledby="nombre">
+<nav><button id="back" autofocus>← Oficina</button><button id="print">Imprimir / PDF</button></nav>
+<main>
+<small>CURRÍCULUM · DESARROLLO DE SOFTWARE</small>
+        <h1 id="nombre">Eduardo Yahel<br>Ruiz López</h1>
+        <p class="role">Estudiante de Ingeniería en Sistemas Computacionales</p>
+        <p>Desarrollo aplicaciones web, integro APIs y automatizo tareas. Busco mi próxima oportunidad en el Modelo Dual para aportar a un equipo de software y aprender directamente en la industria.</p>
+<a href="mailto:eduardoyahel@gmail.com">eduardoyahel@gmail.com ↗</a>
+    <section id="proyectos" aria-labelledby="projects-heading">
+      <div class="section-heading"><h2 id="projects-heading">Proyectos seleccionados</h2></div>
+      <div class="projects">
+        <article class="project featured">
+          <p class="tag">NASA Space Apps Challenge 2026</p>
+          <h3>Martian Map</h3>
+          <p>Con el equipo Mewings desarrollamos un prototipo de exploración de Marte. Trabajé en la interacción del mapa 3D, con filtros y controles de rotación.</p>
+          <p class="result">4.º lugar en la sede local · Lugar en la incubadora Anáhuac · Constancia de participación</p>
+          <p class="stack">React · Cesium · Vite</p>
+          <a href="https://github.com/Sleusnarmed/martian-map-mewings">Ver repositorio de Martian Map</a>
+        </article>
+        <article class="project">
+          <p class="tag">Automatización de producción</p>
+          <h3>Stamp Art · Print Lab</h3>
+          <p>Herramienta web para preparar diseños DTF por lotes y acomodarlos en una plantilla de 88 cm conservando sus medidas.</p>
+          <p class="stack">React · Canvas · Web Workers</p>
+          <a href="https://github.com/EddyRuLop/stamp-art-print-lab">Ver repositorio de Print Lab</a>
+        </article>
+        <article class="project">
+          <p class="tag">Proyecto académico</p>
+          <h3>Compilador Italia</h3>
+          <p>Analizador de un lenguaje académico con tabla de símbolos, diagnósticos y exportación de triplos de código intermedio.</p>
+          <p class="stack">Python · Tkinter · unittest</p>
+          <a href="https://github.com/EddyRuLop/Compilador_Lenguajes_Automatas_II">Ver repositorio del compilador</a>
+        </article>
+        <article class="project">
+          <p class="tag">2.º lugar · Hackatón RODAI</p>
+          <h3>CV Clean</h3>
+          <p>Prototipo en equipo de un generador de currículums con IA. El repositorio contiene la interfaz, la selección de plantillas y la vista de PDF.</p>
+          <p class="stack">React · Vite · pdf-lib</p>
+          <a href="https://github.com/EddyRuLop/cv-clean">Ver código de CV Clean</a>
+        </article>
+      </div>
+    </section>
+    <section id="experiencia" aria-labelledby="experience-heading">
+      <div class="section-heading"><h2 id="experience-heading">Experiencia y formación</h2></div>
+      <div class="experience">
+        <article><h3>Wayakna</h3><p class="stack">Prácticas · 2026</p><p>Exploré módulos, funcionalidades y flujos de trabajo del ERP Odoo durante dos meses.</p></article>
+        <article><h3>Stamp Art</h3><p class="stack">Emprendimiento · 2025 a la fecha</p><p>Coordino pedidos, atención al cliente, archivos de producción y seguimiento con proveedores.</p></article>
+        <article><h3>Instituto Tecnológico de Mérida</h3><p class="stack">Ingeniería en Sistemas Computacionales</p><p>7.º semestre · Promedio de 93/100.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer id="contacto">
+    <h2>Contacto</h2>
+    <div class="contacts">
+      <a href="mailto:eduardoyahel@gmail.com">eduardoyahel@gmail.com</a>
+      <a href="https://www.linkedin.com/in/eduardo-ruiz-04a61a2a9">LinkedIn</a>
+      <a href="https://github.com/EddyRuLop">GitHub</a>
+    </div>
+  </footer>
+</dialog>
+<script type="module" src="./src/office.js"></script>
+</body></html>

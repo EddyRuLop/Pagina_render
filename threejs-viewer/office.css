@@ -1,0 +1,50 @@
+* { box-sizing:border-box }
+body { margin:0; background:#161724; color:#fffaf5; font:16px/1.55 "Segoe UI",sans-serif }
+header,nav { display:flex; justify-content:space-between; align-items:center }
+header { position:fixed; inset:3vh 5vw auto; z-index:1 }
+strong { font:bold 30px Arial; letter-spacing:-2px }
+span,small { color:#c3a6ff }
+small { font:600 12px monospace; letter-spacing:2px }
+a { color:inherit; text-underline-offset:5px }
+aside { position:fixed; top:48%; left:6vw; transform:translateY(-50%); z-index:1 }
+h1 { font:bold clamp(60px,8vw,150px)/.9 Arial; letter-spacing:-.075em; margin:24px 0 }
+aside p { color:#cbc9d8; font-size:18px }
+button { cursor:pointer; border:none; border-radius:40px; padding:14px 24px; font:600 16px "Segoe UI",sans-serif; color:#201835; background:#c8afff }
+button:hover { background:#ede3ff }
+#open { margin-top:14px }
+#stage { position:fixed; inset:5% 0 7% 33%; background:radial-gradient(ellipse,#574979,transparent 70%) }
+canvas { display:block; cursor:grab }
+#hint { position:fixed; bottom:3%; width:100%; text-align:center; color:#dad6e6; font-size:14px; pointer-events:none }
+dialog { width:min(940px,96vw); padding:0; border:0; border-radius:22px; color:#201e2c; background:#faf9ff; max-height:94dvh }
+dialog::backdrop { background:#100e20cc; backdrop-filter:blur(10px) }
+nav { position:sticky; top:0; background:#faf9ff; padding:14px 5%; border-bottom:1px solid #dedbea }
+nav button { font-size:14px; padding:10px 16px }
+nav button+button { background:#eae6f4 }
+main,footer { padding:5% 7% }
+dialog h1 { font-size:clamp(44px,7vw,84px) }
+dialog small,.stack,.tag,dialog a { color:#614097; font-weight:600 }
+.role { font-size:21px; font-weight:600 }
+h2 { margin:44px 0 14px; letter-spacing:-1px }
+article { padding:20px 0; border-top:1px solid #d6d1df; break-inside:avoid }
+article p,h3 { margin:6px 0 }
+h3 { font-size:22px }
+.featured { background:#ece5ff; border:0; border-radius:16px; padding:24px }
+footer { background:#ece5ff }
+footer h2 { margin-top:0 }
+.contacts { display:flex; flex-wrap:wrap; gap:20px }
+@media(max-aspect-ratio:1/1) {
+ aside { top:10%; transform:none }
+ aside h1 { font-size:min(11vw,7vh); margin:8px 0 }
+ aside br { display:none }
+ aside h1 br { display:block }
+ aside p { display:none }
+ #open { margin:5px 0; padding:10px 18px }
+ #stage { inset:36% 0 7% }
+ #hint { font-size:12px }
+}
+@media print {
+ body> :is(header,aside,#stage,#hint),nav { display:none }
+ dialog[open] { position:static; max-height:none; width:100%; overflow:visible }
+ dialog::backdrop { background:white }
+ main,footer { padding:0 }
+}
