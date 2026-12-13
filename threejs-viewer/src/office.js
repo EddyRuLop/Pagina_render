@@ -34,7 +34,7 @@ function setup() {
   controls.addEventListener('change', render)
   new ResizeObserver(() => {
     camera.aspect = stage.clientWidth / stage.clientHeight
-    camera.fov = THREE.MathUtils.radToDeg(2*Math.atan(0.87 / Math.min(camera.aspect,1)))
+    camera.fov = THREE.MathUtils.radToDeg(2*Math.atan(0.49 / Math.min(camera.aspect,1)))
     camera.updateProjectionMatrix()
     renderer.setSize(stage.clientWidth,stage.clientHeight)
     render()
@@ -66,12 +66,9 @@ function setup() {
   const draco = new DRACOLoader().setDecoderPath('./draco/')
   const loader = new GLTFLoader().setDRACOLoader(draco)
   return loader.loadAsync('./mini_oficina_export_ready.glb').then(({scene:model}) => {
-    // El plano de fondo de Blender cubre el degradado fuera de la oficina.
-    model.traverse(part => {
-      if (!part.isMesh) return
-      const size = new THREE.Box3().setFromObject(part).getSize(new THREE.Vector3())
-      if (size.x > 15 && size.z > 15 && size.y < 0.1) part.visible = false
-    })
+    model.getObjectByName('Fondo')?.removeFromParent()
+    model.scale.setScalar(0.25)
+    model.position.y = -1.56
     scene.add(model)
     for (const name of ['Screen','screen']) {
       model.getObjectByName(name)?.traverse(part => {
@@ -86,3 +83,4 @@ Promise.resolve().then(setup).catch(error => {
   console.error(error)
   hint.textContent = 'Oficina 3D no disponible · Usa Ver mi CV'
 })
+
