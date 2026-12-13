@@ -32,7 +32,11 @@ function setup() {
   scene.add(sun, new THREE.HemisphereLight(0xfffaff,0xc4bcff,1.35))
   const render = () => renderer.render(scene,camera)
   controls.addEventListener('change', render)
-  let display
+  const displays = new Map()
+  const switchButton = document.querySelector('#switch')
+  const scrollPositions = new Map()
+  let office
+  let nextScreen
   let flight
   function frame() {
     if (!flight) return
@@ -41,6 +45,12 @@ function setup() {
     const distance = width * camera.getFocalLength() * stage.clientWidth / (camera.getFilmWidth() * size)
     const destination = center.clone().addScaledVector(normal, distance)
     camera.position.lerpVectors(position, destination, progress)
+    // Al cambiar de pantalla, salimos por encima de la laptop antes de girar.
+    if (flight.switching) {
+      const arc = 4 * progress * (1 - progress)
+      camera.position.y += 0.28 * arc
+      camera.position.z += 0.44 * arc
+    }
     camera.lookAt(target.clone().lerp(center, progress))
     dialog.style.setProperty('--screen-width', size + 'px')
     dialog.style.setProperty('--screen-height', size * height / width + 'px')
@@ -66,8 +76,14 @@ function setup() {
       render()
       if (t < 1) return requestAnimationFrame(animate)
       if (opening) {
+        const tv = flight.name === 'screen'
         dialog.classList.add('embedded')
+        dialog.classList.toggle('tv', tv)
+        dialog.setAttribute('aria-labelledby', tv ? 'projects-heading' : 'nombre')
+        switchButton.textContent = tv ? '← CV en laptop' : 'Proyectos en TV →'
+        switchButton.hidden = displays.size < 2
         showCV()
+        dialog.scrollTop = scrollPositions.get(flight.name) ?? 0
       } else {
         flight = null
         controls.enabled = true
@@ -78,24 +94,45 @@ function setup() {
     requestAnimationFrame(animate)
   }
 
-  function enterLaptop() {
+  function enterScreen(name) {
+    const display = displays.get(name)
+    const tv = name === 'screen'
+    if (!flight) {
+      office = { position: camera.position.clone(), target: controls.target.clone() }
+      scrollPositions.clear()
+    }
     controls.enabled = false
     document.body.inert = true
-    // En el GLB la pantalla ocupa los ejes X y Z, con la cara frontal hacia -Y.
+    // La TV usa el plano XY y mira hacia el interior de la oficina (+X mundial).
+    // La laptop usa XZ y mira hacia -Y en sus coordenadas locales.
     display.geometry.computeBoundingBox()
     const box = display.geometry.boundingBox
     const size = box.getSize(new THREE.Vector3()).multiply(display.getWorldScale(new THREE.Vector3()))
     flight = {
       center: display.localToWorld(box.getCenter(new THREE.Vector3())),
-      normal: new THREE.Vector3(0,-1,0).transformDirection(display.matrixWorld),
-      width: size.x, height: size.z, progress: 0,
-      position: camera.position.clone(), target: controls.target.clone()
+      name, switching: Boolean(flight),
+      normal: tv ? new THREE.Vector3(1,0,0) : new THREE.Vector3(0,-1,0).transformDirection(display.matrixWorld),
+      width: size.x, height: tv ? size.y : size.z, progress: 0,
+      position: camera.position.clone(), target: flight?.center ?? office.target
     }
     travel(true)
   }
+  switchButton.onclick = () => {
+    scrollPositions.set(flight.name, dialog.scrollTop)
+    nextScreen = flight.name === 'screen' ? 'Screen' : 'screen'
+    dialog.close()
+  }
   dialog.addEventListener('close', () => {
     if (!flight) return
-    dialog.classList.remove('embedded')
+    dialog.classList.remove('embedded', 'tv')
+    dialog.setAttribute('aria-labelledby', 'nombre')
+    switchButton.hidden = true
+    if (nextScreen) {
+      enterScreen(nextScreen)
+      nextScreen = null
+      return
+    }
+    Object.assign(flight, office, { switching: false })
     travel(false)
   })
 
@@ -120,7 +157,7 @@ function setup() {
   }
   canvas.onpointerup = event => {
     const screen = start && !flight && hit(event)
-    if (screen === 'Screen' && display) enterLaptop()
+    if (displays.has(screen)) enterScreen(screen)
     else if (screen) showCV()
     start = null
   }
@@ -135,10 +172,10 @@ function setup() {
       model.getObjectByName(name)?.traverse(part => {
         if (!part.isMesh) return
         screens.set(part, name)
-        if (name === 'Screen' && part.material.name === 'ecran') display = part
+        if (name === 'screen' || part.material.name === 'ecran') displays.set(name, part)
       })
     }
-    hint.textContent = 'Arrastra para girar · Toca la laptop o la TV para ver el CV'
+    hint.textContent = 'Arrastra para girar · Laptop para el CV · TV para los proyectos'
     render()
   }).finally(() => draco.dispose())
 }
