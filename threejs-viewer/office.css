@@ -42,6 +42,26 @@ footer h2 { margin-top:0 }
  #stage { inset:36% 0 7% }
  #hint { font-size:12px }
 }
+@media screen {
+ #stage { transition:inset .55s ease }
+ .zoom #stage { inset:0 }
+ .zoom :is(header,aside,#hint) { visibility:hidden }
+ dialog.embedded {
+   width:var(--screen-width);
+   height:var(--screen-height);
+   max-width:none;
+   max-height:none;
+   border-radius:4px;
+   overscroll-behavior:contain;
+ }
+ dialog.embedded::backdrop { background:transparent; backdrop-filter:none }
+ .embedded nav { padding:6px 4% }
+ .embedded main { padding:3% 6% }
+ .embedded h1 { font-size:clamp(30px,5vw,68px); margin:12px 0 }
+}
+@media (prefers-reduced-motion:reduce) {
+ #stage { transition:none }
+}
 @media print {
  body> :is(header,aside,#stage,#hint),nav { display:none }
  dialog[open] { position:static; max-height:none; width:100%; overflow:visible }

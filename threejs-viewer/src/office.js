@@ -32,16 +32,75 @@ function setup() {
   scene.add(sun, new THREE.HemisphereLight(0xfffaff,0xc4bcff,1.35))
   const render = () => renderer.render(scene,camera)
   controls.addEventListener('change', render)
+  let display
+  let flight
+  function frame() {
+    if (!flight) return
+    const { center, normal, width, height, position, target, progress } = flight
+    const size = Math.min(stage.clientWidth * 0.9, stage.clientHeight * 0.84 * width / height)
+    const distance = width * camera.getFocalLength() * stage.clientWidth / (camera.getFilmWidth() * size)
+    const destination = center.clone().addScaledVector(normal, distance)
+    camera.position.lerpVectors(position, destination, progress)
+    camera.lookAt(target.clone().lerp(center, progress))
+    dialog.style.setProperty('--screen-width', size + 'px')
+    dialog.style.setProperty('--screen-height', size * height / width + 'px')
+  }
   new ResizeObserver(() => {
     camera.aspect = stage.clientWidth / stage.clientHeight
     camera.fov = THREE.MathUtils.radToDeg(2*Math.atan(0.49 / Math.min(camera.aspect,1)))
     camera.updateProjectionMatrix()
     renderer.setSize(stage.clientWidth,stage.clientHeight)
+    frame()
     render()
   }).observe(stage)
 
+  function travel(opening) {
+    document.body.classList.toggle('zoom', opening)
+    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1150
+    const startTime = performance.now()
+    function animate(now) {
+      const t = duration ? THREE.MathUtils.clamp((now - startTime) / duration, 0, 1) : 1
+      const eased = THREE.MathUtils.smootherstep(t, 0, 1)
+      flight.progress = opening ? eased : 1 - eased
+      frame()
+      render()
+      if (t < 1) return requestAnimationFrame(animate)
+      if (opening) {
+        dialog.classList.add('embedded')
+        showCV()
+      } else {
+        flight = null
+        controls.enabled = true
+        controls.update()
+        document.body.inert = false
+      }
+    }
+    requestAnimationFrame(animate)
+  }
+
+  function enterLaptop() {
+    controls.enabled = false
+    document.body.inert = true
+    // En el GLB la pantalla ocupa los ejes X y Z, con la cara frontal hacia -Y.
+    display.geometry.computeBoundingBox()
+    const box = display.geometry.boundingBox
+    const size = box.getSize(new THREE.Vector3()).multiply(display.getWorldScale(new THREE.Vector3()))
+    flight = {
+      center: display.localToWorld(box.getCenter(new THREE.Vector3())),
+      normal: new THREE.Vector3(0,-1,0).transformDirection(display.matrixWorld),
+      width: size.x, height: size.z, progress: 0,
+      position: camera.position.clone(), target: controls.target.clone()
+    }
+    travel(true)
+  }
+  dialog.addEventListener('close', () => {
+    if (!flight) return
+    dialog.classList.remove('embedded')
+    travel(false)
+  })
+
   const ray = new THREE.Raycaster()
-  const screens = new Set()
+  const screens = new Map()
   function hit(event) {
     const rect = canvas.getBoundingClientRect()
     ray.setFromCamera({
@@ -49,7 +108,7 @@ function setup() {
       y: 1-2*(event.clientY-rect.top)/rect.height
     }, camera)
     const first = ray.intersectObjects(scene.children,true)[0]
-    return first && screens.has(first.object)
+    return first && screens.get(first.object)
   }
   let start
   canvas.onpointerdown = event => {
@@ -60,7 +119,9 @@ function setup() {
     if (!event.buttons) canvas.style.cursor = hit(event) ? 'pointer' : 'grab'
   }
   canvas.onpointerup = event => {
-    if (start && hit(event)) showCV()
+    const screen = start && !flight && hit(event)
+    if (screen === 'Screen' && display) enterLaptop()
+    else if (screen) showCV()
     start = null
   }
   const draco = new DRACOLoader().setDecoderPath('./draco/')
@@ -72,7 +133,9 @@ function setup() {
     scene.add(model)
     for (const name of ['Screen','screen']) {
       model.getObjectByName(name)?.traverse(part => {
-        if (part.isMesh) screens.add(part)
+        if (!part.isMesh) return
+        screens.set(part, name)
+        if (name === 'Screen' && part.material.name === 'ecran') display = part
       })
     }
     hint.textContent = 'Arrastra para girar · Toca la laptop o la TV para ver el CV'
